@@ -34,6 +34,7 @@ vim.o.timeout = true
 vim.o.timeoutlen = 3000
 vim.o.ttimeout = true
 vim.o.ttimeoutlen = 10
+vim.o.showcmd = false
 vim.keymap.set("n", "gs", "<cmd>ClangdSwitchSourceHeader<cr>", {desc="Switch between C source and header file"})
 vim.keymap.set("n", "<c-c>", "<cmd>vert sb#<cr>", {desc="Open last buffer vertically split"})
 vim.o.splitright = true
@@ -61,7 +62,20 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 vim.keymap.set("n", "]q", "<cmd>cnext<cr>zz", {desc="Move to next item in quickfix list"})
 vim.keymap.set("n", "[q", "<cmd>cprev<cr>zz", {desc="Move to prev item in quickfix list"})
-vim.keymap.set("n", "<leader>ri", "<cmd>set ts=2 sts=2 noet<cr><cmd>retab!<cr><cmd>set ts=4 sts=4 et<cr><cmd>retab!<cr>")
+vim.keymap.set("n", "<leader>ri", "<cmd>set ts=2 sts=2 sw=2 noet<cr><cmd>retab!<cr><cmd>set ts=4 sts=4 sw=4 et<cr><cmd>retab!<cr>")
+
+-- move cursor percent down from top visible line without scrolling
+for i = 1, 9 do
+  local pct = i / 10
+
+  vim.keymap.set('n', '<leader>' .. i, function()
+    local top = vim.fn.line('w0')
+    local bottom = vim.fn.line('w$')
+    local target = top + math.floor((bottom - top) * pct + 0.5)
+
+    vim.api.nvim_win_set_cursor(0, { target, 0 })
+  end, { desc = 'Jump to ' .. (i * 10) .. '% of visible window' })
+end
 
 -- Highlight yank
 vim.api.nvim_create_autocmd('TextYankPost', {
